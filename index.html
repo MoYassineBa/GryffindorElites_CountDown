@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GryffindorElites Class PFR Presentation Countdown</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --danger: #dc2626;
+      --success: #059669;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 22px;
+    }
+
+    .header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+
+    .header p {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search {
+      flex: 1;
+      min-width: 240px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .count-badge {
+      background: #e8eefc;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .form-panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .form-panel.open {
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field input {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .hint.tight {
+      margin-top: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .learner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #eef2ff;
+      background: #f3f4f6;
+    }
+
+    .avatar.fallback {
+      display: grid;
+      place-items: center;
+      color: #334155;
+      font-weight: 700;
+      font-size: 1.1rem;
+      background: #e2e8f0;
+      border: 2px solid #dbeafe;
+      text-transform: uppercase;
+    }
+
+    .name {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .exam-date {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 2px;
+    }
+
+    .countdown {
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown .label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+
+    .countdown .time {
+      font-weight: 700;
+      font-size: 1.03rem;
+    }
+
+    .status-upcoming .time {
+      color: var(--primary);
+    }
+
+    .status-soon .time {
+      color: #d97706;
+    }
+
+    .status-done .time {
+      color: var(--danger);
+    }
+
+    .status-live .time {
+      color: var(--success);
+    }
+
+    .jury-block {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fcfdff;
+      padding: 10px;
+    }
+
+    .jury-title {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .jury-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .jury-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .jury-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #dbeafe;
+      background: #f3f4f6;
+      flex: 0 0 42px;
+    }
+
+    .jury-avatar.fallback {
+      display: grid;
+      place-items: center;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      background: #e2e8f0;
+    }
+
+    .jury-name {
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    .progress-block {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 10px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #60a5fa, #2563eb);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 12px;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .slides-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .slide-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .slide-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .slide-indicator {
+      min-width: 94px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>GryffindorElites Class PFR Presentation Countdown</h1>
+      <p>Track each learner's remaining time before final exam presentation.</p>
+    </header>
+
+    <section class="toolbar">
+      <input id="searchInput" class="search" type="text" placeholder="Search learner by name..." />
+      <span id="countBadge" class="count-badge">0 learners</span>
+    </section>
+
+    <section id="cardsGrid" class="grid"></section>
+    <div id="slidesFooter" class="slides-footer">
+      <button id="prevSlideBtn" class="slide-btn" type="button">Prev</button>
+      <span id="slideIndicator" class="slide-indicator">Slide 1 / 1</span>
+      <button id="nextSlideBtn" class="slide-btn" type="button">Next</button>
+    </div>
+    <div id="emptyState" class="empty-state">No learners match your search.</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "class-countdown-learners-v1";
+    const SEED_VERSION_KEY = "class-countdown-seed-version";
+    const SEED_VERSION = "2026-04-15-class-list-jpg";
+    const LOCAL_IMAGES_FOLDER = "images";
+    const newId = () => crypto.randomUUID();
+
+    const seedLearners = [
+      {
+        id: newId(),
+        fullName: "oussama kara",
+        image: "images/Oussama Kara.jpg",
+        examDate: "2026-04-27T12:00:00",
+        projectProgress: 82,
+        juries: [
+          { name: "KHALIL", image: "" },
+          { name: "ACHRAF", image: "" },
+          { name: "kaoutar Darroufi", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "ilias el garch",
+        image: "images/Ilias El Garch.jpg",
+        examDate: "2026-04-30T11:00:00",
+        projectProgress: 75,
+        juries: [
+          { name: "NAFIA", image: "" },
+          { name: "ABID", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "zakaria hari",
+        image: "images/Zakarya Hari.jpg",
+        examDate: "2026-05-04T09:00:00",
+        projectProgress: 68,
+        juries: [
+          { name: "HAMID", image: "" },
+          { name: "HOUSSNI", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "khadija abirat",
+        image: "images/Khadija Abirat.jpg",
+        examDate: "2026-05-04T10:00:00",
+        projectProgress: 71,
+        juries: [
+          { name: "LATIFA", image: "" },
+          { name: "ACHRAF", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "rihab sabri",
+        image: "images/Rihab Sabri.jpg",
+        examDate: "2026-05-04T14:00:00",
+        projectProgress: 64,
+        juries: [
+          { name: "LATIFA", image: "" },
+          { name: "ACHRAF", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "yassine maftah",
+        image: "images/Yassine Maftah.jpg",
+        examDate: "2026-05-04T14:00:00",
+        projectProgress: 78,
+        juries: [
+          { name: "HAMID", image: "" },
+          { name: "HOUSSNI", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "salma jaddar",
+        image: "images/Salma Jaddar.jpg",
+        examDate: "2026-05-06T10:00:00",
+        projectProgress: 73,
+        juries: [
+          { name: "KHALIL", image: "" },
+          { name: "ABID", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "ayoub Elkhadir",
+        image: "images/Ayoub Elkhadir.jpg",
+        examDate: "2026-05-07T10:00:00",
+        projectProgress: 59,
+        juries: [
+          { name: "ZIANE", image: "" },
+          { name: "ACHRAF", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "Adnane Qnais",
+        image: "images/Adnane Qnais.jpg",
+        examDate: "2026-05-07T10:00:00",
+        projectProgress: 80,
+        juries: [
+          { name: "KHALIL", image: "" },
+          { name: "ABID", image: "" },
+          { name: "Kaoutar islis", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "Zakaria Dachi",
+        image: "images/Zakaria Dachi.jpg",
+        examDate: "2026-05-07T11:00:00",
+        projectProgress: 66,
+        juries: [
+          { name: "ZIANE", image: "" },
+          { name: "ACHRAF", image: "" },
+          { name: "Kaoutar islis", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "ahmed aboukacem",
+        image: "images/Ahmed Aboukacem.jpg",
+        examDate: "2026-05-07T12:00:00",
+        projectProgress: 62,
+        juries: [
+          { name: "ZIANE", image: "" },
+          { name: "ACHRAF", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "Sahhouti amine",
+        image: "images/Sahhouti Amine.jpg",
+        examDate: "2026-05-07T12:00:00",
+        projectProgress: 69,
+        juries: [
+          { name: "KHALIL", image: "" },
+          { name: "ABID", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "Ilyas Bahsi",
+        image: "images/Ilyas Bahsi.jpg",
+        examDate: "2026-05-08T09:00:00",
+        projectProgress: 76,
+        juries: [
+          { name: "HAMID", image: "" },
+          { name: "HOUSSNI", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "Larbi Loubi",
+        image: "https://admin.youcode.ma/storage/users/profile/1779-1760996465.png",
+        examDate: "2026-05-08T10:00:00",
+        projectProgress: 58,
+        juries: [
+          { name: "LATIFA", image: "" },
+          { name: "SAAD", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "nourhouda tajat",
+        image: "images/Nourhouda Tajat.jpg",
+        examDate: "2026-05-08T11:00:00",
+        projectProgress: 74,
+        juries: [
+          { name: "LATIFA", image: "" },
+          { name: "SAAD", image: "" }
+        ]
+      },
+      {
+        id: newId(),
+        fullName: "Mohammed Mehdi Saibat",
+        image: "images/Mohammed Mehdi Saibat.jpg",
+        examDate: "2026-05-08T11:00:00",
+        projectProgress: 83,
+        juries: [
+          { name: "HAMID", image: "" },
+          { name: "HOUSSNI", image: "" }
+        ]
+      }
+    ];
+
+    const loadLearners = () => {
+      try {
+        const savedVersion = localStorage.getItem(SEED_VERSION_KEY);
+        if (savedVersion !== SEED_VERSION) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(seedLearners));
+          localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
+          return seedLearners.map((item) => ({ ...item }));
+        }
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return seedLearners.map((item) => ({ ...item }));
+        const parsed = JSON.parse(saved);
+        if (!Array.isArray(parsed)) return seedLearners.map((item) => ({ ...item }));
+        return parsed
+          .filter((item) => item && item.fullName && item.examDate)
+          .map((item) => ({
+            id: item.id || newId(),
+            fullName: item.fullName,
+            image:
+              item.image ||
+              (String(item.fullName || "").toUpperCase() === "LARBI LOUBI"
+                ? "https://admin.youcode.ma/storage/users/profile/1779-1760996465.png"
+                : ""),
+            examDate: item.examDate,
+            projectProgress: Number.isFinite(Number(item.projectProgress))
+              ? Math.min(100, Math.max(0, Number(item.projectProgress)))
+              : 0,
+            juries: Array.isArray(item.juries)
+              ? item.juries
+                  .filter((jury) => jury && jury.name)
+                  .map((jury) => ({ name: String(jury.name), image: String(jury.image || "") }))
+              : []
+          }));
+      } catch {
+        return seedLearners.map((item) => ({ ...item }));
+      }
+    };
+
+    let learners = loadLearners();
+
+    const saveLearners = () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(learners));
+    };
+
+    const cardsGrid = document.getElementById("cardsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const countBadge = document.getElementById("countBadge");
+    const emptyState = document.getElementById("emptyState");
+    const slidesFooter = document.getElementById("slidesFooter");
+    const prevSlideBtn = document.getElementById("prevSlideBtn");
+    const nextSlideBtn = document.getElementById("nextSlideBtn");
+    const slideIndicator = document.getElementById("slideIndicator");
+    const LEARNERS_PER_SLIDE = 1;
+    const AUTO_SLIDE_MS = 60 * 1000;
+    let currentSlide = 0;
+    const formatDate = (isoDate) =>
+      new Date(isoDate).toLocaleString([], {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+    const escapeHtml = (value) =>
+      value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const getInitials = (fullName) =>
+      fullName
+        .split(" ")
+        .map((part) => part[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase();
+
+    const FEMALE_JURY_NAMES = new Set(["LATIFA", "KAOUTAR", "KAOUTAR DARROUFI", "KAOUTAR ISLIS"]);
+
+    const formatJuryDisplayName = (name) => {
+      const cleanName = String(name || "").trim();
+      if (!cleanName) return "";
+      const upperName = cleanName.toUpperCase();
+      const title = FEMALE_JURY_NAMES.has(upperName) ? "Mme." : "Mr.";
+      return `${title} ${cleanName}`;
+    };
+
+    const getLocalLearnerImageCandidates = (fullName) => {
+      const cleanName = String(fullName || "").trim();
+      if (!cleanName) return [];
+      const compactName = cleanName.replace(/\s+/g, " ").trim();
+      const underscoreName = compactName.replace(/\s+/g, "_");
+      const hyphenName = compactName.replace(/\s+/g, "-");
+      const nameVariants = Array.from(
+        new Set([compactName, compactName.toLowerCase(), underscoreName, hyphenName])
+      );
+      const extensions = ["jpg", "jpeg", "webp", "png"];
+      const candidates = [];
+      nameVariants.forEach((variant) => {
+        extensions.forEach((ext) => {
+          candidates.push(`${LOCAL_IMAGES_FOLDER}/${encodeURIComponent(variant)}.${ext}`);
+        });
+      });
+      return candidates;
+    };
+
+    window.handleLearnerImageError = (imgEl, fullName) => {
+      const pending = String(imgEl.dataset.nextSources || "")
+        .split("|")
+        .filter(Boolean);
+      if (pending.length) {
+        const [nextSource, ...rest] = pending;
+        imgEl.dataset.nextSources = rest.join("|");
+        imgEl.src = nextSource;
+        return;
+      }
+      imgEl.outerHTML = `<div class="avatar fallback">${getInitials(fullName)}</div>`;
+    };
+
+    function getCountdownState(targetDate) {
+      const now = new Date();
+      const target = new Date(targetDate);
+      const diffMs = target - now;
+      const dayMs = 1000 * 60 * 60 * 24;
+
+      if (diffMs <= 0) {
+        return { label: "Status", time: "Presentation passed", css: "status-done" };
+      }
+
+      if (diffMs < 1000 * 60 * 60) {
+        return { label: "Status", time: "Presentation is soon", css: "status-live" };
+      }
+
+      const days = Math.floor(diffMs / dayMs);
+      const hours = Math.floor((diffMs % dayMs) / (1000 * 60 * 60));
+      const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diffMs % (1000 * 60)) / 1000);
+
+      const css = days <= 3 ? "status-soon" : "status-upcoming";
+      return {
+        label: "Time remaining",
+        time: `${days}d ${hours}h ${mins}m ${secs}s`,
+        css
+      };
+    }
+
+    function renderCards() {
+      const term = searchInput.value.trim().toLowerCase();
+      const filtered = learners
+        .filter((l) => l.fullName.toLowerCase().includes(term))
+        .sort((a, b) => new Date(a.examDate) - new Date(b.examDate));
+      const totalSlides = Math.max(1, Math.ceil(filtered.length / LEARNERS_PER_SLIDE));
+      currentSlide = Math.min(currentSlide, totalSlides - 1);
+      const start = currentSlide * LEARNERS_PER_SLIDE;
+      const visibleLearners = filtered.slice(start, start + LEARNERS_PER_SLIDE);
+
+      countBadge.textContent = `${filtered.length} learner${filtered.length === 1 ? "" : "s"}`;
+      cardsGrid.innerHTML = "";
+      slideIndicator.textContent = `Slide ${currentSlide + 1} / ${totalSlides}`;
+      prevSlideBtn.disabled = currentSlide === 0;
+      nextSlideBtn.disabled = currentSlide >= totalSlides - 1;
+
+      if (!filtered.length) {
+        emptyState.style.display = "block";
+        slidesFooter.style.display = "none";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      slidesFooter.style.display = "flex";
+
+      visibleLearners.forEach((learner) => {
+        const countdown = getCountdownState(learner.examDate);
+        const safeName = escapeHtml(learner.fullName);
+        const imageCandidates = learner.image
+          ? [learner.image, ...getLocalLearnerImageCandidates(learner.fullName)]
+          : getLocalLearnerImageCandidates(learner.fullName);
+        const primaryImage = imageCandidates[0] || "";
+        const safeImage = escapeHtml(primaryImage);
+        const backupImageSources = imageCandidates
+          .slice(1)
+          .map((src) => escapeHtml(src))
+          .join("|");
+        const progress = Math.min(100, Math.max(0, Number(learner.projectProgress) || 0));
+        const juryMarkup = (learner.juries || [])
+          .map((jury) => {
+            const displayJuryName = formatJuryDisplayName(jury.name);
+            const safeJuryName = escapeHtml(displayJuryName);
+            const safeJuryImage = escapeHtml(jury.image || "");
+            return `
+              <div class="jury-item">
+                ${
+                  safeJuryImage
+                    ? `<img class="jury-avatar" src="${safeJuryImage}" alt="${safeJuryName}" onerror="this.outerHTML='<div class=&quot;jury-avatar fallback&quot;>${getInitials(safeJuryName)}</div>'" />`
+                    : `<div class="jury-avatar fallback">${getInitials(safeJuryName)}</div>`
+                }
+                <div class="jury-name">${safeJuryName}</div>
+              </div>
+            `;
+          })
+          .join("");
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="learner">
+            ${
+              safeImage
+                ? `<img class="avatar" src="${safeImage}" alt="${safeName}" data-next-sources="${backupImageSources}" onerror="handleLearnerImageError(this, '${safeName}')" />`
+                : `<div class="avatar fallback">${getInitials(safeName)}</div>`
+            }
+            <div>
+              <div class="name">${safeName}</div>
+              <div class="exam-date">${formatDate(learner.examDate)}</div>
+            </div>
+          </div>
+          <div class="countdown ${countdown.css}">
+            <div class="label">${countdown.label}</div>
+            <div class="time">${countdown.time}</div>
+          </div>
+          <div class="progress-block">
+            <div class="progress-header">
+              <span>Project progress</span>
+              <span>${progress}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${progress}%"></div>
+            </div>
+          </div>
+          <div class="jury-block">
+            <div class="jury-title">Jury</div>
+            <div class="jury-list">
+              ${juryMarkup || `<div class="jury-name">No jury members added yet.</div>`}
+            </div>
+          </div>
+        `;
+        cardsGrid.appendChild(card);
+      });
+    }
+
+    prevSlideBtn.addEventListener("click", () => {
+      currentSlide = Math.max(0, currentSlide - 1);
+      renderCards();
+    });
+
+    nextSlideBtn.addEventListener("click", () => {
+      currentSlide += 1;
+      renderCards();
+    });
+
+    searchInput.addEventListener("input", () => {
+      currentSlide = 0;
+      renderCards();
+    });
+
+    renderCards();
+    setInterval(renderCards, 1000);
+    setInterval(() => {
+      const term = searchInput.value.trim().toLowerCase();
+      const filteredCount = learners.filter((l) => l.fullName.toLowerCase().includes(term)).length;
+      const totalSlides = Math.max(1, Math.ceil(filteredCount / LEARNERS_PER_SLIDE));
+      if (totalSlides <= 1) return;
+      currentSlide = (currentSlide + 1) % totalSlides;
+      renderCards();
+    }, AUTO_SLIDE_MS);
+  </script>
+</body>
+</html>
